@@ -214,7 +214,9 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren> {
 }
 
 // Server-side error reporting
-app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+app.use((err: Error & { status?: number }, req: Request, res: Response, next: NextFunction) => {
+  if (err.status && err.status >= 400 && err.status < 500) return res.status(err.status).json({ error: { code: 'CLIENT_ERROR', message: err.message } });
+
   reportError(err, {
     method: req.method,
     url: req.url,
@@ -271,10 +273,11 @@ Every deployment needs a rollback plan before it happens:
 ```
 ## See Also
 
-- For the project-wide Definition of Done that every change must clear before this checklist, see `../../references/definition-of-done.md`
-- For security pre-launch checks, see `../../references/security-checklist.md`
-- For performance pre-launch checklist, see `../../references/performance-checklist.md`
-- For accessibility verification before launch, see `../../references/accessibility-checklist.md`
+- For the project-wide Definition of Done that every change must clear before this checklist, see `references/shared/definition-of-done.md`
+- For security pre-launch checks, see `references/shared/security-checklist.md`
+- For performance pre-launch checklist, see `references/shared/performance-checklist.md`
+- For accessibility verification before launch, see `references/shared/accessibility-checklist.md`
+- For the alerting rules and SLO-tied thresholds, see `observability-and-instrumentation`
 
 ## Common Rationalizations
 
@@ -318,6 +321,7 @@ After deploying:
 For every shipped service:
 
 - [ ] Error budget policy is in place: know what action to take when the budget drops below 20% and when it is exhausted
+
 ## 中文执行导读
 
 这是 `shipping-and-launch` 的中文 runtime 入口。

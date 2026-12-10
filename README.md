@@ -2,13 +2,28 @@
 
 ## 中文版安装（oldwinter fork）
 
-这是上游 `addyosmani/agent-skills` 的中文化 fork，当前同步到上游 `301b02b`。安装后，runtime 会读取 `skills/*/SKILL.md` 中的中文执行导读和上游英文技术正文。
+这是上游 [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) 的中文 fork，不是上游官方发行。当前同步到上游 `57d90c8`（plugin `0.6.19`）。安装后 runtime 读取 `skills/*/SKILL.md`：文末是中文执行导读，其余正文保持上游英文技术契约。
 
 ```bash
 npx skills add oldwinter/addyosmani-agent-skills --full-depth
 codex plugin marketplace add oldwinter/addyosmani-agent-skills
 codex plugin add agent-skills@addy-agent-skills
 ```
+
+Claude Code 使用本 fork 的 marketplace：
+
+```text
+/plugin marketplace add oldwinter/addyosmani-agent-skills
+/plugin install agent-skills@addy-agent-skills
+```
+
+本轮同步后的用户可见变化：
+
+- 共 26 个 skill：25 个生命周期 skill，外加 `using-agent-skills`。新增 `accessibility-engineering`，命令是 `/a11y`，用来审计已有界面的 WCAG 2.2 AA 问题；新建组件仍使用 `frontend-ui-engineering`。
+- 共享清单随各 skill 安装，路径为 `skills/<name>/references/shared/`。
+- frontmatter `description`、命令、schema、测试、eval 和生成清单保持英文，避免改变路由或检查结果。
+
+下文 Quick Start 的 `npx` 命令和 Codex 安装已指向本 fork。其余宿主小节里保留的 `addyosmani/agent-skills` 是上游原文，按那些命令安装会得到英文上游，不是这个中文 fork。
 
 **Production-grade engineering skills for AI coding agents.**
 
@@ -31,7 +46,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 
 ## Commands
 
-9 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
+10 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
 
 | What you're doing | Command | Key principle |
 |-------------------|---------|---------------|
@@ -42,6 +57,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Set the quality bar | `/constraints` | Decide it once, enforce it everywhere |
 | Review before merge | `/review` | Improve code health |
 | Audit web performance | `/webperf` | Measure before you optimize |
+| Audit accessibility | `/a11y` | Automation is a smoke test; manual verification completes the audit |
 | Simplify the code | `/code-simplify` | Clarity over cleverness |
 | Ship to production | `/ship` | Faster is safer |
 
@@ -58,7 +74,7 @@ Skills also activate automatically based on what you're doing — designing an A
 **Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into 70+ agents (Claude Code, Cursor, Codex, Copilot, Cline, and more):
 
 ```bash
-npx skills add oldwinter/addyosmani-agent-skills --full-depth            # install all 25 skills
+npx skills add oldwinter/addyosmani-agent-skills --full-depth            # install all 26 skills
 npx skills add oldwinter/addyosmani-agent-skills --full-depth --list     # browse before installing
 ```
 
@@ -72,14 +88,7 @@ npx skills add oldwinter/addyosmani-agent-skills --full-depth --skill test-drive
 
 > 上游英文仓是 [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills)，只作出处，不要当本 fork 的最快安装路径。`skills/` 在子目录，漏掉 `--full-depth` 可能装不全中文导读。
 
-> **Installing one skill?** A per-skill `npx` install copies only
-> `skills/<name>/`, not the repo-level `references/` directory. The skill still
-> works, but paths to supplementary shared checklists are unavailable. Use a
-> whole-repo integration, clone the repository, or copy the needed checklist into
-> a `references/` directory inside the installed skill. This portability gap is
-> tracked in [#361](https://github.com/addyosmani/agent-skills/issues/361).
-
-> **中文说明：** 按单个 skill 执行 `npx` 安装只会复制 `skills/<name>/` 目录，不会复制仓库根目录的 `references/` 目录。该 skill 仍可正常使用，但指向补充共享清单的路径不可用。请改用整仓库集成、克隆仓库，或把所需清单复制到已安装 skill 内部的 `references/` 目录。此可移植性缺口由 [#361](https://github.com/addyosmani/agent-skills/issues/361) 跟踪。
+> **中文说明：** 上游已改为把共享清单生成到各 skill 的 `references/shared/`。单 skill 安装不再依赖仓库根目录的 `references/`。
 
 Prefer a native integration? Pick your tool below.
 
@@ -235,9 +244,9 @@ Already installed? How you roll the pack out depends on your codebase. The **[Ad
 
 ---
 
-## All 25 Skills
+## All 26 Skills
 
-The commands above are entry points. The pack includes 25 skills total — 24 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+The commands above are entry points. The pack includes 26 skills total — 25 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
 
 ### Meta - Discover which skill applies
 
@@ -287,6 +296,7 @@ The commands above are entry points. The pack includes 25 skills total — 24 li
 | [code-simplification](skills/code-simplification/SKILL.md) | Chesterton's Fence, Rule of 500, reduce complexity while preserving exact behavior | Code works but is harder to read or maintain than it should be |
 | [security-and-hardening](skills/security-and-hardening/SKILL.md) | OWASP Top 10 prevention, auth patterns, secrets management, dependency auditing, three-tier boundary system | Handling user input, auth, data storage, or external integrations |
 | [performance-optimization](skills/performance-optimization/SKILL.md) | Measure-first approach - Core Web Vitals targets, profiling workflows, bundle analysis, anti-pattern detection | Performance requirements exist or you suspect regressions |
+| [accessibility-engineering](skills/accessibility-engineering/SKILL.md) | Audit an existing interface for WCAG 2.2 AA conformance and remediate the violations found - axe-core and pa11y commands, keyboard and screen reader testing, severity triage | Auditing a page or component for accessibility before shipping |
 
 ### Ship - Deploy with confidence
 
@@ -311,6 +321,7 @@ Pre-configured specialist personas for targeted reviews:
 | [test-engineer](agents/test-engineer.md) | QA Specialist | Test strategy, coverage analysis, and the Prove-It pattern |
 | [security-auditor](agents/security-auditor.md) | Security Engineer | Vulnerability detection, threat modeling, OWASP assessment |
 | [web-performance-auditor](agents/web-performance-auditor.md) | Web Performance Engineer | Core Web Vitals audit with Quick/Deep modes and a metric-honesty rule; run it via `/webperf` |
+| [accessibility-auditor](agents/accessibility-auditor.md) | Accessibility Engineer | WCAG 2.2 AA audit with a scorecard and findings ranked by real user impact; run it via `/a11y` |
 
 See [docs/agents.md](docs/agents.md) for the decision matrix, orchestration rules, and how personas compose with skills and slash commands.
 
@@ -369,14 +380,14 @@ The portable core stays in shared directories. Host-specific paths are native di
 
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
-| Shared workflow core | `skills/` (25 skills) | Portable `SKILL.md` workflows used by every integration |
-| Shared review material | `agents/` (4 personas), `references/` (7 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
-| Claude Code adapter | `.claude/commands/` (9 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
-| Gemini CLI adapter | `.gemini/commands/` (9 commands) | Gemini-native TOML command wrappers |
-| Antigravity CLI adapter | `commands/` (9 commands), `plugin.json` | Legacy TOML wrappers and the root plugin manifest; see the [known wrapper limitation](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility) |
+| Shared workflow core | `skills/` (26 skills) | Portable `SKILL.md` workflows used by every integration |
+| Shared review material | `agents/` (5 personas), `references/` (7 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
+| Claude Code adapter | `.claude/commands/` (10 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
+| Gemini CLI adapter | `.gemini/commands/` (10 commands) | Gemini-native TOML command wrappers |
+| Antigravity CLI adapter | `commands/` (10 commands), `plugin.json` | Legacy TOML wrappers and the root plugin manifest; see the [known wrapper limitation](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility) |
 | Codex adapter | `.codex-plugin/`, `.agents/plugins/` | Codex plugin metadata and marketplace registration; Codex consumes `skills/` directly |
 | GitHub Copilot CLI adapter | `plugin.json` | Root plugin metadata; Copilot CLI discovers `skills/` by convention and does not register the lifecycle wrappers |
-| Contributor tooling | `scripts/` (13 scripts), `evals/` (25 case files), `.github/workflows/` | Validation, routing evals, and CI |
+| Contributor tooling | `scripts/`, `evals/` (26 case files), `.github/workflows/` | Validation, routing evals, and CI |
 | Documentation | `docs/` | Universal guidance and per-tool setup guides |
 
 Tools without a checked-in adapter directory install or copy the shared `skills/` core into their own native location. The [Quick Start](#quick-start) links the setup guide for each supported host.

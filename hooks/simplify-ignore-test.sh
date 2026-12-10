@@ -642,32 +642,30 @@ sql_warn=$(rt_hook_event "$PROJ" "" "" 2>&1)
 assert_eq "no false deleted warning on -- comment block" "0" "$(printf '%s' "$sql_warn" | grep -c 'was deleted by model' || true)"
 assert_eq "SQL protected block restored" "1" "$(grep -c 'SELECT 2;' "$RTSQL" || true)"
 
+# -- Test 22: no trailing newline survives Read → Edit → Stop without perl --
+# perl is not a declared dependency and is absent from minimal images; a perl
+# that fails stands in for a missing one.
+printf '\nTest 22: No-trailing-newline round trip with an edit, without perl\n'
+PROJ="$TMPDIR/rt22"; mkdir -p "$PROJ/bin"
+printf '#!/bin/sh\nexit 127\n' > "$PROJ/bin/perl"; chmod +x "$PROJ/bin/perl"
+RT="$PROJ/noperl.js"
+printf 'top\n// simplify-ignore-start\nhidden\n// simplify-ignore-end\nbottom' > "$RT"
+PATH="$PROJ/bin:$PATH" rt_hook_event "$PROJ" "Read" "$RT"
+assert_eq "filtered file keeps no trailing newline" "m" "$(tail -c 1 "$RT")"
+sed 's/^bottom$/bottom edited/' "$RT" > "$PROJ/t"; printf '%s' "$(cat "$PROJ/t")" > "$RT"
+PATH="$PROJ/bin:$PATH" rt_hook_event "$PROJ" "Edit" "$RT"
+PATH="$PROJ/bin:$PATH" rt_hook_event "$PROJ" "" ""
+printf 'top\n// simplify-ignore-start\nhidden\n// simplify-ignore-end\nbottom edited' > "$PROJ/expected"
+if cmp -s "$RT" "$PROJ/expected"; then
+  assert_eq "edited file restored byte-identically without perl" "identical" "identical"
 else
-  printf '\nTests 14-23 skipped: jq not available (hook no-ops without it)\n'
+  assert_eq "edited file restored byte-identically without perl" "identical" "differs"
+fi
+assert_eq "no temporary files left in the cache" "0" \
+  "$(find "$PROJ/.claude/.simplify-ignore-cache" -name '*.nnl' | wc -l | tr -d ' ')"
 
-# ── Test 22: project hook ignores a direct outside path ─────────────────
-printf '\nTest 22: Direct outside-project path is ignored\n'
-PROJ="$TMPDIR/rt22-project"; mkdir -p "$PROJ"
-OUTSIDE="$TMPDIR/rt22-outside.js"
-printf '%s\n' '/* simplify-ignore-start */ outside(); /* simplify-ignore-end */' > "$OUTSIDE"
-cp "$OUTSIDE" "$OUTSIDE.orig"
-rt_hook_event "$PROJ" "Read" "$OUTSIDE"
-assert_eq "outside file is not placeholdered" "0" "$(grep -c 'BLOCK_' "$OUTSIDE" || true)"
-assert_eq "outside file stays byte-identical" "identical" "$([ "$(cmp -s "$OUTSIDE" "$OUTSIDE.orig"; echo $?)" = 0 ] && echo identical || echo differs)"
-rt_hook_event "$PROJ" "" ""
-
-# ── Test 23: in-project symlink to an outside file is ignored ───────────
-printf '\nTest 23: Symlink escape is ignored\n'
-PROJ="$TMPDIR/rt23-project"; mkdir -p "$PROJ"
-OUTSIDE="$TMPDIR/rt23-outside.js"
-printf '%s\n' '/* simplify-ignore-start */ outside(); /* simplify-ignore-end */' > "$OUTSIDE"
-cp "$OUTSIDE" "$OUTSIDE.orig"
-LINK="$PROJ/link.js"; ln -s "$OUTSIDE" "$LINK"
-rt_hook_event "$PROJ" "Read" "$LINK"
-assert_eq "symlink target is not placeholdered" "0" "$(grep -c 'BLOCK_' "$OUTSIDE" || true)"
-assert_eq "symlink target stays byte-identical" "identical" "$([ "$(cmp -s "$OUTSIDE" "$OUTSIDE.orig"; echo $?)" = 0 ] && echo identical || echo differs)"
-rt_hook_event "$PROJ" "" ""
-
+else
+  printf '\nTests 14-22 skipped: jq not available (hook no-ops without it)\n'
 fi
 
 # ── Summary ──────────────────────────────────────────────────────────────

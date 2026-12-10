@@ -118,6 +118,7 @@ The `agents/` directory contains pre-configured agent personas:
 | `test-engineer.md` | Test strategy and writing |
 | `security-auditor.md` | Vulnerability detection |
 | `web-performance-auditor.md` | Core Web Vitals & performance audit (via `/webperf`) |
+| `accessibility-auditor.md` | WCAG 2.2 AA conformance audit (via `/a11y`) |
 
 Load an agent definition when you need specialized review. For example, ask your coding agent to "review this change using the code-reviewer agent persona" and provide the agent definition.
 
@@ -137,6 +138,7 @@ The `.claude/commands/` directory contains slash commands for Claude Code:
 | `/code-simplify` | code-simplification |
 | `/ship` | shipping-and-launch |
 | `/webperf` | web-performance-auditor (specialist agent, web apps only) |
+| `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
 
 > **Note:** When installed as a Claude Code plugin you may see a warning like
 > _"Default commands/ folder is ignored because the manifest sets 'commands'"_.
@@ -160,16 +162,7 @@ The `references/` directory contains supplementary checklists:
 
 Load a reference when you need detailed patterns beyond what the skill covers.
 
-If you install one skill with `npx skills add ... --skill <name>`, only the
-selected `skills/<name>/` directory is copied. The skill still works, but paths
-to supplementary checklists in the repo-level `references/` directory are
-unavailable. Use a whole-repo integration, clone the repository, or copy the
-needed checklist into a `references/` directory inside the installed skill.
-This portability gap is tracked in
-[addyosmani/agent-skills#361](https://github.com/addyosmani/agent-skills/issues/361).
-
-> **中文说明：** 使用 `npx skills add ... --skill <name>` 只安装单个 skill 时，仅复制所选 `skills/<name>/` 目录。该 skill 仍可正常使用，但指向仓库级 `references/` 目录中补充清单的路径将不可用。请改用整仓库集成、克隆仓库，或把所需清单复制到已安装 skill 内部的 `references/` 目录。此可移植性缺口由 [addyosmani/agent-skills#361](https://github.com/addyosmani/agent-skills/issues/361) 跟踪。
-
+> **中文说明：** 共享清单现在随 skill 安装，位于各 skill 的 `references/shared/`。单 skill 安装不再因为缺少仓库根目录的 `references/` 而丢失这些清单。
 
 ## Spec and task artifacts
 
